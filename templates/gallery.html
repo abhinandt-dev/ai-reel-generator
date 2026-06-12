@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Gallery - AI Reel Generator{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gallery.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container gallery-container">
+    <h1 class="gallery-title">Reel Gallery</h1>
+    <div class="gallery-grid">
+        {% for reel in reels %}
+        <div class="gallery-item">
+            <div class="reel-card">
+                <video controls style="width:100%; border-radius:8px;">
+                    <source src="{{ reel.url }}" type="video/mp4">
+                </video>
+                <div class="reel-info">
+                    <p>{{ reel.desc }}</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:#888;">No reels yet. <a href="/create">Create one!</a></p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

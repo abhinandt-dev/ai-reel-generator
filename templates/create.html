@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Create Reel - AI Reel Generator{% endblock %}
+
+{% block extra_css %} 
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="upload-section">
+    <div class="container">
+        <div class="upload-container">
+            <h1 class="upload-title">Create Your Reel</h1>
+            <p class="upload-instructions">Upload your video files to create an amazing reel. You can upload multiple files.</p>
+            {% if error is defined and error %}
+            <div style="background:#fff0f0; color:#c00; padding:1rem; border-radius:8px; margin-bottom:1rem; border:1px solid #ffcccc;">
+                ⚠️ {{ error }}
+            </div>
+            {% endif %}
+            <form action="/create" enctype="multipart/form-data" method="post" class="dropzone" id="myDropzone">
+                <div class="fallback">
+                    <div id="fileInputs">
+                        <div class="file-input-group">
+                            <input name="file1" type="file" class="file-input" />
+                            <input name="uuid" type="hidden" value="{{myid}}"/>
+                            {% if rec_id is defined %}
+                            <input id="recId" type="hidden" value="{{ rec_id }}"/>
+                            {% endif %}
+                            <button type="button" class="remove-file-btn" onclick="removeFileInput(this)">×</button>
+                        </div>
+                    </div>
+                    <button type="button" class="add-file-btn" onclick="addFileInput()">+ Add File</button>
+                </div>
+                
+                <div class="text-input-container">
+                    <textarea class="text-input" id="textInput" name="text" placeholder="Enter your text to be added as voice here..." rows="4"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Create Reel
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let fileCounter = 2;
+
+function updateRemoveButtons() {
+    const groups = document.querySelectorAll('.file-input-group');
+    groups.forEach((group, index) => {
+        const btn = group.querySelector('.remove-file-btn');
+        if (groups.length === 1) {
+            btn.style.visibility = 'hidden';
+        } else {
+            btn.style.visibility = 'visible';
+        }
+    });
+}
+
+function addFileInput() {
+    const fileInputs = document.getElementById('fileInputs');
+    const div = document.createElement('div');
+    div.className = 'file-input-group';
+    div.innerHTML = `<input name="file${fileCounter}" type="file" class="file-input" />
+        <button type="button" class="remove-file-btn" onclick="removeFileInput(this)">×</button>`;
+    fileInputs.appendChild(div);
+    fileCounter++;
+    updateRemoveButtons();
+}
+
+function removeFileInput(btn) {
+    btn.parentElement.remove();
+    updateRemoveButtons();
+}
+
+updateRemoveButtons();
+
+const recIdEl = document.getElementById('recId');
+if (recIdEl) {
+    const recId = recIdEl.value;
+    const statusDiv = document.createElement('div');
+    statusDiv.style = "margin-top:1rem; padding:1rem; background:#f0f4ff; border-radius:8px; text-align:center;";
+    statusDiv.innerHTML = "⏳ Your reel is being processed...";
+    document.querySelector('.upload-container').appendChild(statusDiv);
+
+    const poll = setInterval(() => {
+        fetch(`/status/${recId}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "done") {
+                    clearInterval(poll);
+                    statusDiv.innerHTML = `✅ Done! <a href="${data.url}" download>Download your reel</a>`;
+                } else if (data.status === "error") {
+                    clearInterval(poll);
+                    statusDiv.innerHTML = "❌ Something went wrong. Check the terminal.";
+                }
+            });
+    }, 3000);
+}
+</script>
+{% endblock %}

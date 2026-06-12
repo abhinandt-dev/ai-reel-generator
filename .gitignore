@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+
+# Flask
+instance/
+
+# Uploads and generated files
+user_uploads/
+static/reels/
+
+# Environment and secrets
+config.py
+.env
+
+# Done tracking
+done.txt
+
+# OS files
+.DS_Store
+Thumbs.db
